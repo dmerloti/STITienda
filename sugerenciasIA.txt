@@ -5,3 +5,6 @@ página detalle de producto
 🖼️ galería de imágenes por artículo
 
 📱 optimizar cards mobile
+
+
+idea la busqeuda tambien sea por descripcion entonces por ejemploa  los cartruhcos le ponemos a que impresora le funciona y al poner en al busqueda la impresora busca en descripcion el modelod e impresora 

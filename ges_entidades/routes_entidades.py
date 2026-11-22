@@ -37,15 +37,16 @@ def articulos():
             a.oferta,
             a.activo,
             a.existencia,
+            a.descripcion,
             a.puntoReposicion,
             a.porcentajeGanancia,
             a.porcentajeGananciaMayorista,
             a.idrubro,
             r.concepto AS rubro
-        FROM articulos a
-        LEFT JOIN articulos_rubros r ON a.idrubro = r.id
-        ORDER BY a.concepto
-    """)
+                FROM articulos a
+                LEFT JOIN articulos_rubros r ON a.idrubro = r.id
+                ORDER BY a.concepto
+            """)
 
     articulos = cursor.fetchall()
 
@@ -91,7 +92,7 @@ def create_articulo():
     tiposiva = cursor.fetchall()
 
     return render_template(
-        'articulos/create_articulo.html',
+        'articulos/create_articulo_preview.html',
         rubros=rubros,
         proveedores=proveedores,
         marcas=marcas,

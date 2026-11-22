@@ -84,7 +84,7 @@
             </ul>
 
             <!-- empieza TABLAS-->
-
+            {% if session.get('idrol')|int in [1, 2] %}
             <ul class="navbar-nav ms-auto">
                 <!-- ===================================================== -->
                 <!-- TABLAS -->
@@ -98,25 +98,6 @@
                     </a>
 
                     <ul class="dropdown-menu">
-
-                        <!-- ================= TABLAS SOPORTE ================= -->
-                        <li class="dropdown-submenu">
-
-                            <a class="dropdown-item dropdown-toggle" href="#">
-                                Tablas Soporte
-                            </a>
-
-                            <ul class="dropdown-menu">
-
-                                <li>
-                                    <a class="dropdown-item" href="{{ url_for('entidades.articulos') }}">
-                                        Tipos de Pago
-                                    </a>
-                                </li>
-
-                            </ul>
-
-                        </li>
 
                         <!-- ================= TABLAS PERSONAS ================= -->
                         <li class="dropdown-submenu">
@@ -232,20 +213,19 @@
                             </a>
                         </li>
                         <li>
-                            <a <a class="dropdown-item" href="{{ url_for('soporte.backup_bd') }}">
+                            <a class="dropdown-item" href="{{ url_for('soporte.backup_bd') }}">
                                 Respaldo Base Datos
                             </a>
                         </li>
                     </ul>
                 </li>
-                
+
 
             </ul>
             <!-- termina TABLAS-->
 
 
-            <!-- empieza STOCK-->    
-
+            <!-- empieza STOCK-->
             <ul class="navbar-nav ms-auto">
                 <!-- ===================================================== -->
                 <!-- STOCK -->
@@ -270,7 +250,7 @@
                             <ul class="dropdown-menu">
 
                                 <li>
-                                    <a class="dropdown-item" href="{{ url_for('entidades.articulos') }}">
+                                    <a class="dropdown-item" href="{{ url_for('stock.existencias') }}">
                                         Existencias
                                     </a>
                                 </li>
@@ -299,7 +279,7 @@
                                     </a>
                                 </li>
 
-                                
+
 
                             </ul>
 
@@ -324,15 +304,135 @@
 
                         </li>
 
-                        
+
                     </ul>
                 </li>
-                
+
 
             </ul>
 
-            <!-- termina STOCk-->
+            <!-- empieza COMERCIALIZACIÓN-->
+            <ul class="navbar-nav ms-auto">
+                <!-- ===================================================== -->
+                <!-- COMERCIALIZACIÓN -->
+                <!-- ===================================================== -->
+                <li class="nav-item dropdown">
 
+                    <a class="nav-link dropdown-toggle" href="#" id="menuStock" role="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+
+                        Comercialización
+                    </a>
+
+                    <ul class="dropdown-menu">
+
+                        <!-- ================= Tarjetas ================= -->
+                        <li class="dropdown-submenu">
+
+                            <a class="dropdown-item dropdown-toggle" href="#">
+                                Tarjetas de Crédito
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('stock.existencias') }}">
+                                        Tarjetas
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('entidades.articulos') }}">
+                                        Planes de Tarjetas de Crédito
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('entidades.articulos') }}">
+                                        Simulador Planes
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <!-- ================= TABLAS SOPORTE ================= -->
+                        <li class="dropdown-submenu">
+
+                            <a class="dropdown-item dropdown-toggle" href="#">
+                                Tablas
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="alert('En construcción'); return false;">
+                                        Tipos de Pago
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="alert('En construcción'); return false;">
+                                        Condiciones de Venta
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+
+                    </ul>
+                </li>
+            </ul>
+            <!-- termina COMERCIALIZACION-->
+
+            <!-- empieza TESORERIA-->
+            <ul class="navbar-nav ms-auto">
+                <!-- ===================================================== -->
+                <!-- TESORERIA -->
+                <!-- ===================================================== -->
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle" href="#" id="menuStock" role="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+
+                        Tesorería
+                    </a>
+
+                    <ul class="dropdown-menu">
+
+                        <!-- ================= Cuentas Bancarias ================= -->
+                        <li class="dropdown-submenu">
+
+                            <a class="dropdown-item dropdown-toggle" href="#">
+                                Bancos
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('soporte.localidades') }}">
+                                        Bancos
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('soporte.localidades') }}">
+                                        Cuentas Bancarias
+                                    </a>
+                                </li>
+                            </ul>
+
+                        </li>
+
+
+                    </ul>
+                </li>
+            </ul>
+            <!-- termina TESORERIA-->
+
+
+            {% endif %}
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navBarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -706,7 +806,9 @@
             </div>
 
             <div class="footer-bottom-big text-center">
-                @ Copyright 2026 Todos los derechos reservados <strong>STI+</strong>
+                @ Copyright 2026 Todos los derechos reservados <strong><img
+                        src="{{ url_for('static', filename='img/logo-sti+.png') }}" alt="STI+"
+                        style="height: 20px; width: auto; vertical-align: middle;"></strong>
             </div>
         </div>
     </footer>

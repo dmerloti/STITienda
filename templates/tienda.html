@@ -5,54 +5,276 @@
 <div class="container my-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3>Listado de Artículos</h3>
+        <h3>Tienda</h3>
     </div>
 
+    <!-- BUSQUEDA Y FILTROS -->
+    <div class="row mb-3 align-items-center">
+
+        <div class="col-md-4">
+            <input type="text" id="buscarArticulo" class="form-control"
+                placeholder="Buscar por código, barras, concepto o descripción..." autocomplete="off">
+        </div>
+
+        <div class="col-md-3">
+            <select id="filtrarRubro" class="form-select">
+                <option value="">Todos los rubros</option>
+                {% for r in rubros %}
+                <option value="{{ r.id }}">{{ r.concepto }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button type="button" class="btn btn-secondary w-100" onclick="limpiarFiltros()">
+                Limpiar
+            </button>
+        </div>
+
+        <div class="col-md-3">
+            <span class="text-muted" id="cantidadArticulos"></span>
+        </div>
+
+    </div>
+
+    <!-- TABLA -->
     <table class="table table-light table-striped align-middle">
+
         <thead>
             <tr>
-                <!--<th>#</th>-->
                 <th>Imagen</th>
                 <th>Código</th>
                 <th>Concepto</th>
-                <th>Precio $</th>
+                <th>Contado o Transferencia $</th>
+                <th>Débito o Tarjeta 1 cuota $</th>
                 <th>Acciones</th>
             </tr>
         </thead>
 
         <tbody>
+
             {% for articulo in articulos %}
-            <tr>
-                <!--<td>{{ articulo.id }}</td>-->
+
+            <tr class="fila-articulo"
+                data-busqueda="{{ articulo.codigo or '' }} {{ articulo.codigoBarras or '' }} {{ articulo.concepto or '' }} {{ articulo.descripcion or '' }}"
+                data-rubro="{{ articulo.idrubro or '' }}">
+
                 <td style="width: 120px; text-align: center;">
+
                     {% if articulo.foto %}
+
                     <img src="{{ url_for('uploads', nombreFoto=articulo.foto) }}" alt="{{ articulo.concepto }}"
                         style="width: 100px; height: 80px; object-fit: contain;">
+
                     {% else %}
+
                     <div style="width: 100px; height: 80px;
-                    display: flex; align-items: center;
-                    justify-content: center;
-                    background-color: #e9ecef;
-                    border-radius: 5px;
-                    margin: auto;">
+                        display: flex; align-items: center;
+                        justify-content: center;
+                        background-color: #e9ecef;
+                        border-radius: 5px;
+                        margin: auto;">
+
                         <span class="text-muted">Sin imagen</span>
+
+                    </div>
+
+                    {% endif %}
+
+                </td>
+
+                <td>{{ articulo.codigo }}</td>
+
+                <td>
+                    <div class="fw-semibold">
+                        {{ articulo.concepto }}
+                    </div>
+
+                    {% if articulo.descripcion %}
+                    <div class="text-muted small">
+                        {{ articulo.descripcion }}
                     </div>
                     {% endif %}
                 </td>
-                <td>{{ articulo.codigo }}</td>
-                <td>{{ articulo.concepto }}</td>
-                <td>${{ "{:,.0f}".format(articulo.preContado) }}</td>
+
+                <td>
+                    ${{ "{:,.0f}".format(articulo.preContado or 0) }}
+                </td>
+
+                <td>
+                    ${{ "{:,.0f}".format(
+                    ((articulo.preContado or 0)|float) *
+                    (1 + ((recargo_tarjeta or 0)|float) / 100)
+                    ) }}
+                </td>
+
                 <td>
                     <a href="#" class="btn btn-comprar btn-sm">
                         <i class="fa-solid fa-cart-shopping"></i>
                         Comprar
                     </a>
                 </td>
+
             </tr>
+
             {% endfor %}
+
         </tbody>
+
     </table>
 
+    <!-- PAGINACION -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <div class="text-muted" id="infoPaginacion"></div>
+
+        <nav>
+            <ul class="pagination mb-0" id="paginador"></ul>
+        </nav>
+
+    </div>
+
 </div>
+
+<script>
+
+    const articulosPorPagina = 10;
+    let paginaActual = 1;
+
+    function filtrarArticulos() {
+
+        let texto = document.getElementById('buscarArticulo')
+            .value.toLowerCase().trim();
+
+        let rubroSeleccionado =
+            document.getElementById('filtrarRubro').value;
+
+        let filas = Array.from(
+            document.querySelectorAll('.fila-articulo')
+        );
+
+        let articulosFiltrados = filas.filter(function (fila) {
+
+            let contenido = (fila.dataset.busqueda || '').toLowerCase();
+            let rubro = fila.dataset.rubro || '';
+
+            let coincideTexto = contenido.includes(texto);
+
+            let coincideRubro =
+                rubroSeleccionado === '' ||
+                rubro === rubroSeleccionado;
+
+            return coincideTexto && coincideRubro;
+
+        });
+
+        paginaActual = 1;
+
+        mostrarPagina(articulosFiltrados);
+    }
+
+    function mostrarPagina(articulosFiltrados) {
+
+        let total = articulosFiltrados.length;
+        let totalPaginas = Math.ceil(total / articulosPorPagina);
+
+        if (paginaActual > totalPaginas) {
+            paginaActual = Math.max(1, totalPaginas);
+        }
+
+        let inicio = (paginaActual - 1) * articulosPorPagina;
+        let fin = inicio + articulosPorPagina;
+
+        document.querySelectorAll('.fila-articulo').forEach(function (fila) {
+            fila.style.display = 'none';
+        });
+
+        articulosFiltrados.slice(inicio, fin).forEach(function (fila) {
+            fila.style.display = '';
+        });
+
+        document.getElementById('cantidadArticulos').textContent =
+            'Artículos encontrados: ' + total;
+
+        document.getElementById('infoPaginacion').textContent =
+            total === 0
+                ? 'No hay artículos'
+                : 'Mostrando ' + (inicio + 1) + ' al ' +
+                Math.min(fin, total) + ' de ' + total;
+
+        let paginador = document.getElementById('paginador');
+        paginador.innerHTML = '';
+
+        if (totalPaginas <= 1) return;
+
+        agregarBoton('Anterior', paginaActual - 1,
+            paginaActual === 1);
+
+        for (let i = 1; i <= totalPaginas; i++) {
+
+            let li = document.createElement('li');
+
+            li.className = 'page-item' +
+                (i === paginaActual ? ' active' : '');
+
+            let boton = document.createElement('button');
+
+            boton.className = 'page-link';
+            boton.textContent = i;
+            boton.type = 'button';
+
+            boton.addEventListener('click', function () {
+                paginaActual = i;
+                mostrarPagina(articulosFiltrados);
+            });
+
+            li.appendChild(boton);
+            paginador.appendChild(li);
+        }
+
+        agregarBoton('Siguiente', paginaActual + 1,
+            paginaActual === totalPaginas);
+
+        function agregarBoton(texto, pagina, deshabilitado) {
+
+            let li = document.createElement('li');
+
+            li.className = 'page-item' +
+                (deshabilitado ? ' disabled' : '');
+
+            let boton = document.createElement('button');
+
+            boton.className = 'page-link';
+            boton.textContent = texto;
+            boton.type = 'button';
+            boton.disabled = deshabilitado;
+
+            boton.addEventListener('click', function () {
+                paginaActual = pagina;
+                mostrarPagina(articulosFiltrados);
+            });
+
+            li.appendChild(boton);
+            paginador.appendChild(li);
+        }
+    }
+
+    function limpiarFiltros() {
+
+        document.getElementById('buscarArticulo').value = '';
+        document.getElementById('filtrarRubro').value = '';
+
+        filtrarArticulos();
+    }
+
+    document.getElementById('buscarArticulo')
+        .addEventListener('input', filtrarArticulos);
+
+    document.getElementById('filtrarRubro')
+        .addEventListener('change', filtrarArticulos);
+
+    filtrarArticulos();
+
+</script>
 
 {% endblock %}

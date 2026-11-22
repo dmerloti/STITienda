@@ -9,7 +9,7 @@ tienda_bp = Blueprint('tienda', __name__)
 def index():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM articulos where oferta=1 and activo=1 order by concepto;")
+    cursor.execute("SELECT * FROM articulos where oferta=1 order by concepto;")
     ofertas = cursor.fetchall()
     cursor.close()
     conn.close()
@@ -22,9 +22,45 @@ def index():
 def tienda():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM articulos where activo=1 or existencia>0 order by concepto;")
+    
+    cursor.execute("""SELECT a.*, r.concepto AS rubro, t.recargoTarjeta
+    FROM articulos a
+    LEFT JOIN articulos_rubros r
+        ON a.idrubro = r.id
+    CROSS JOIN tablagral t
+    where a.existencia>0
+    ORDER BY a.concepto;""")
     articulos = cursor.fetchall()
+    
+    cursor.execute("""
+    SELECT recargotarjeta
+    FROM tablagral
+    LIMIT 1
+    """)
+
+    configuracion = cursor.fetchone()
+
+    recargo_tarjeta = (
+        configuracion['recargotarjeta']
+        if configuracion and configuracion['recargotarjeta'] is not None
+        else 0
+    )
+
+    # Rubros para el filtro
+    cursor.execute("""
+            SELECT id, concepto
+            FROM articulos_rubros
+            WHERE activo = 1
+            ORDER BY concepto
+        """)
+    
+    rubros = cursor.fetchall()
     cursor.close()
     conn.close()
 
-    return render_template('tienda.html', articulos=articulos)
+    return render_template(
+        'tienda.html',
+        articulos=articulos,
+        rubros=rubros,
+        recargo_tarjeta=recargo_tarjeta
+)

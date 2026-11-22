@@ -5,6 +5,7 @@ from flask import session
 from functools import wraps
 import mysql.connector
 import os
+import subprocess
 from mysql.connector import Error
 from datetime import datetime
 from werkzeug.utils import secure_filename
@@ -36,8 +37,6 @@ app.register_blueprint(tesoro_bp)
 app.register_blueprint(tablero_bp)
 
 
-
-
 # Uploads
 CARPETA = os.path.join(os.getcwd(), 'uploads')
 app.config['CARPETA'] = CARPETA
@@ -46,10 +45,6 @@ os.makedirs(app.config['CARPETA'], exist_ok=True)
 @app.route('/uploads/<nombreFoto>')
 def uploads(nombreFoto):
     return send_from_directory(app.config['CARPETA'], nombreFoto)
-
-
-
-
 
 
 # Crear USUARIOS a mano
@@ -80,9 +75,21 @@ def uploads(nombreFoto):
 
 
 
+if __name__ == '__main__':
+    import webbrowser
+    import threading
 
+    url = "http://127.0.0.1:5000"
 
+    def abrir_navegador():
+        edge_path = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+        subprocess.Popen([edge_path, url])
 
+    threading.Timer(1.5, abrir_navegador).start()
 
-if __name__=='__main__':
-    app.run(debug=True)
+    app.run(
+        host='127.0.0.1',
+        port=5000,
+        debug=True,
+        use_reloader=False
+    )

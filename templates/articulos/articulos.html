@@ -15,7 +15,7 @@
 
         <div class="col-md-4">
             <input type="text" id="buscarArticulo" class="form-control"
-                placeholder="Buscar por código, barras o concepto..." autocomplete="off">
+                placeholder="Buscar por código, barras, concepto o descripción..." autocomplete="off">
         </div>
 
         <div class="col-md-3">
@@ -56,15 +56,14 @@
                 <!--<th>Rubro</th>-->
                 <th>¿Oferta?</th>
                 <th>¿Activo?</th>
-                <th>¿Usado?</th>
             </tr>
         </thead>
 
         <tbody>
             {% for articulo in articulos %}
-            <tr class="fila-articulo"
-                data-busqueda="{{ articulo.codigo or '' }} {{ articulo.codigoBarras or '' }} {{ articulo.concepto or '' }}"
-                data-rubro="{{ articulo.idrubro or '' }}">
+            <tr class="fila-articulo" data-codigo="{{ articulo.codigo or '' }}"
+                data-barras="{{ articulo.codigoBarras or '' }}" data-concepto="{{ articulo.concepto or '' }}"
+                data-descripcion="{{ articulo.descripcion or '' }}" data-rubro="{{ articulo.idrubro or '' }}">
                 <!--<td>{{ articulo.id }}</td>-->
                 <!--<td>
                     <img class="img-thumbnail" width="100" {% if articulo.foto %} <img
@@ -73,8 +72,8 @@
                     {% else %}
                     <span class="text-muted">Sin imagen</span>
                     {% endif %}
-                    alt="Imagen del artículo">-->
-                </td>
+                    alt="Imagen del artículo">
+                </td>-->
                 <td>{{ articulo.codigo }}</td>
                 <td>{{ articulo.concepto }}</td>
 
@@ -86,13 +85,7 @@
                 <!--<td>{{ articulo.rubro }}</td>-->
                 <td>{{ articulo.oferta }}</td>
                 <td>{{ articulo.activo }}</td>
-                <td>
-                    {% if articulo.utilizado %}
-                    <span class="badge bg-success">Sí</span>
-                    {% else %}
-                    <span class="badge bg-secondary">No</span>
-                    {% endif %}
-                </td>
+
                 <td>
                     <a class="btn btn-warning btn-sm" href="{{ url_for('entidades.edit', id=articulo.id) }}">
                         Editar
@@ -126,27 +119,42 @@
         let texto = document.getElementById('buscarArticulo')
             .value.toLowerCase().trim();
 
-        let rubroSeleccionado = document.getElementById('filtrarRubro').value;
+        let rubroSeleccionado =
+            document.getElementById('filtrarRubro').value;
 
-        let filas = Array.from(document.querySelectorAll('.fila-articulo'));
+        let filas = Array.from(
+            document.querySelectorAll('.fila-articulo')
+        );
 
         let articulosFiltrados = filas.filter(function (fila) {
 
-            let contenido = (fila.dataset.busqueda || '').toLowerCase();
+            let codigo = (fila.dataset.codigo || '').toLowerCase();
+            let barras = (fila.dataset.barras || '').toLowerCase();
+            let concepto = (fila.dataset.concepto || '').toLowerCase();
+            let descripcion = (fila.dataset.descripcion || '').toLowerCase();
+
             let rubro = fila.dataset.rubro || '';
 
-            let coincideTexto = contenido.includes(texto);
+            let coincideTexto =
+                codigo.includes(texto) ||
+                barras.includes(texto) ||
+                concepto.includes(texto) ||
+                descripcion.includes(texto);
 
             let coincideRubro =
-                rubroSeleccionado === '' || rubro === rubroSeleccionado;
+                rubroSeleccionado === '' ||
+                rubro === rubroSeleccionado;
 
             return coincideTexto && coincideRubro;
+
         });
 
         paginaActual = 1;
 
         mostrarPagina(articulosFiltrados);
     }
+
+  
 
     function mostrarPagina(articulosFiltrados) {
 
