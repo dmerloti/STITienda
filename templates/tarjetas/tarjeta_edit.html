@@ -1,0 +1,79 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% for tarjeta in tarjeta %}
+
+<form method="post" action="{{ url_for('soporte.actualizar_tarjeta') }}">
+
+    <div class="container my-4">
+
+        <div class="card">
+
+            <div class="card-header">
+                EDITAR Tarjeta
+            </div>
+
+            <div class="card-body">
+
+                <h5 class="card-title">Datos de la TARJETA</h5>
+
+                <input type="hidden"
+                       value="{{ tarjeta.id }}"
+                       name="txtID"
+                       id="txtID">
+
+                <div class="form-group">
+                    <label for="txtConcepto">Concepto:</label>
+
+                    <input id="txtConcepto"
+                           value="{{ tarjeta.concepto }}"
+                           class="form-control campo-edicion"
+                           type="text"
+                           name="txtConcepto"
+                           required>
+                </div>
+
+                <div class="form-group mt-3">
+                    <div class="form-check">
+
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="txtActivo"
+                            id="txtActivo"
+                            value="1"
+                            {% if tarjeta.activo == 1 %}checked{% endif %}
+                        >
+
+                        <label class="form-check-label" for="txtActivo">
+                            Activo
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="form-group mt-4">
+
+                    <input type="submit"
+                           class="btn btn-success"
+                           value="Guardar">
+
+                    <a href="{{ url_for('soporte.tarjetas') }}"
+                       class="btn btn-primary">
+                        Regresar
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</form>
+
+{% endfor %}
+
+{% endblock %}

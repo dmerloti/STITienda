@@ -1,15 +1,41 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
 
 <div class="container my-4">
 
+    <!-- ENCABEZADO -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3>Listado de Clientes</h3>
-        <a href="{{url_for("entidades.cliente_create")}}" class="btn btn-success">Ingresar NUEVO Cliente</a>
+
+        <a href="{{ url_for('entidades.cliente_create') }}"
+           class="btn btn-success">
+            Ingresar NUEVO Cliente
+        </a>
     </div>
 
+    <!-- BUSCADOR -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text"
+                       id="buscarCliente"
+                       class="form-control"
+                       placeholder="Buscar por concepto, CUIT, teléfono, celular o dirección...">
+
+                <button class="btn btn-secondary"
+                        type="button"
+                        onclick="limpiarFiltros()">
+                    Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA -->
     <table class="table table-light table-striped align-middle">
+
         <thead>
             <tr>
                 <th>#</th>
@@ -19,36 +45,218 @@
                 <th>Tipo Contribuyente Fiscal</th>
                 <th>Dirección</th>
                 <th>Localidad</th>
+                <th>Activo</th>
                 <th>Acciones</th>
             </tr>
         </thead>
 
-        <tbody>
+        <tbody id="tablaClientes">
+
             {% for cliente in clientes %}
-            <tr>
+
+            <tr class="fila-cliente"
+                data-concepto="{{ cliente.concepto or '' }}"
+                data-cuit="{{ cliente.cuit or '' }}"
+                data-telefono="{{ cliente.telefono or '' }}"
+                data-celular="{{ cliente.celular or '' }}"
+                data-direccion="{{ cliente.direccion or '' }}">
+
                 <td>{{ cliente.id }}</td>
-                
+
                 <td>{{ cliente.cuit }}</td>
+
                 <td>{{ cliente.concepto }}</td>
+
                 <td>{{ cliente.celular }}</td>
+
                 <td>{{ cliente.tipo_contribuyente }}</td>
+
                 <td>{{ cliente.direccion }}</td>
+
                 <td>{{ cliente.localidad }}</td>
+
+                <td>{{ cliente.activo }}</td>
+
                 <td>
-                    <a class="btn btn-warning btn-sm" href="{{ url_for('entidades.cliente_edit', id=cliente.id) }}">
+                    <a class="btn btn-warning btn-sm"
+                       href="{{ url_for('entidades.cliente_edit', id=cliente.id) }}">
                         Editar
                     </a>
-                    <a class="btn btn-danger btn-sm"
+
+                    <!--<a class="btn btn-danger btn-sm"
                        onclick="return confirm('¿Desea borrar el Cliente?')"
                        href="{{ url_for('entidades.cliente_destroy', id=cliente.id) }}">
                         Eliminar
-                    </a>
+                    </a>-->
                 </td>
+
             </tr>
+
             {% endfor %}
+
         </tbody>
+
     </table>
 
+    <!-- INFORMACIÓN Y PAGINACIÓN -->
+    <div class="d-flex justify-content-between align-items-center">
+
+        <small id="infoClientes" class="text-muted"></small>
+
+        <div id="paginacionClientes"></div>
+
+    </div>
+
 </div>
+
+<!-- BUSQUEDA Y PAGINACION -->
+<script>
+
+    const clientesPorPagina = 15;
+
+    let paginaActual = 1;
+
+    const filasClientes = Array.from(
+        document.querySelectorAll(".fila-cliente")
+    );
+
+    let clientesFiltrados = [...filasClientes];
+
+    const buscador = document.getElementById("buscarCliente");
+
+
+    function filtrarClientes() {
+
+        let texto = buscador.value.toLowerCase().trim();
+
+        clientesFiltrados = filasClientes.filter(fila => {
+
+            let concepto = (fila.dataset.concepto || "").toLowerCase();
+            let cuit = (fila.dataset.cuit || "").toLowerCase();
+            let telefono = (fila.dataset.telefono || "").toLowerCase();
+            let celular = (fila.dataset.celular || "").toLowerCase();
+            let direccion = (fila.dataset.direccion || "").toLowerCase();
+
+            return (
+                concepto.includes(texto) ||
+                cuit.includes(texto) ||
+                telefono.includes(texto) ||
+                celular.includes(texto) ||
+                direccion.includes(texto)
+            );
+
+        });
+
+        paginaActual = 1;
+
+        mostrarPagina();
+    }
+
+
+    function mostrarPagina() {
+
+        filasClientes.forEach(fila => {
+            fila.style.display = "none";
+        });
+
+        let inicio = (paginaActual - 1) * clientesPorPagina;
+
+        let fin = inicio + clientesPorPagina;
+
+        let clientesPagina = clientesFiltrados.slice(inicio, fin);
+
+        clientesPagina.forEach(fila => {
+            fila.style.display = "";
+        });
+
+        let total = clientesFiltrados.length;
+
+        let totalPaginas = Math.ceil(total / clientesPorPagina);
+
+        document.getElementById("infoClientes").innerText =
+            total === 0
+                ? "No hay clientes"
+                : "Mostrando " + (inicio + 1) + " a " +
+                  Math.min(fin, total) + " de " + total + " clientes";
+
+
+        // PAGINACION
+        let paginacion = document.getElementById("paginacionClientes");
+
+        paginacion.innerHTML = "";
+
+        if (totalPaginas <= 1) return;
+
+
+        let anterior = document.createElement("button");
+
+        anterior.innerText = "Anterior";
+        anterior.className = "btn btn-outline-primary btn-sm me-1";
+        anterior.disabled = paginaActual === 1;
+
+        anterior.onclick = function() {
+            paginaActual--;
+            mostrarPagina();
+        };
+
+        paginacion.appendChild(anterior);
+
+
+        for (let i = 1; i <= totalPaginas; i++) {
+
+            let boton = document.createElement("button");
+
+            boton.innerText = i;
+
+            boton.className = "btn btn-sm me-1 " +
+                (i === paginaActual
+                    ? "btn-primary"
+                    : "btn-outline-primary");
+
+            boton.onclick = function() {
+                paginaActual = i;
+                mostrarPagina();
+            };
+
+            paginacion.appendChild(boton);
+
+        }
+
+
+        let siguiente = document.createElement("button");
+
+        siguiente.innerText = "Siguiente";
+        siguiente.className = "btn btn-outline-primary btn-sm";
+        siguiente.disabled = paginaActual === totalPaginas;
+
+        siguiente.onclick = function() {
+            paginaActual++;
+            mostrarPagina();
+        };
+
+        paginacion.appendChild(siguiente);
+
+    }
+
+
+    function limpiarFiltros() {
+
+        buscador.value = "";
+
+        filtrarClientes();
+
+        buscador.focus();
+
+    }
+
+
+    // BUSQUEDA INMEDIATA
+    buscador.addEventListener("input", filtrarClientes);
+
+
+    // INICIALIZAR
+    mostrarPagina();
+
+</script>
 
 {% endblock %}

@@ -1,54 +1,286 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
 
 <div class="container my-4">
 
+    <!-- TITULO -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3>Listado de Proveedores</h3>
-        <a href="{{url_for("entidades.proveedor_create")}}" class="btn btn-success">Ingresar NUEVO Proveedor</a>
+
+        <a href="{{ url_for('entidades.proveedor_create') }}"
+           class="btn btn-success">
+            Ingresar NUEVO Proveedor
+        </a>
     </div>
 
+    <!-- BUSCADOR -->
+    <div class="row mb-3 align-items-center">
+
+        <div class="col-md-6">
+            <input type="text"
+                   id="buscarProveedor"
+                   class="form-control"
+                   placeholder="Buscar por concepto, dirección, teléfono, celular o contacto..."
+                   autocomplete="off">
+        </div>
+
+        <div class="col-md-2">
+            <button type="button"
+                    class="btn btn-secondary w-100"
+                    onclick="limpiarFiltros()">
+                Limpiar
+            </button>
+        </div>
+
+        <div class="col-md-4">
+            <span class="text-muted" id="cantidadProveedores"></span>
+        </div>
+
+    </div>
+
+    <!-- TABLA -->
     <table class="table table-light table-striped align-middle">
+
         <thead>
             <tr>
                 <th>#</th>
-                <th>Cuit</th>
                 <th>Concepto</th>
-                <th>Celular</th>
-                <th>Mail</th>
                 <th>Dirección</th>
-                <th>Localidad</th>
+                <th>Teléfono</th>
+                <th>Celular</th>
+                <th>Contacto</th>
+                <th>Activo</th>
                 <th>Acciones</th>
             </tr>
         </thead>
 
         <tbody>
+
             {% for proveedor in proveedores %}
-            <tr>
+
+            <tr class="fila-proveedor"
+                data-concepto="{{ proveedor.concepto or '' }}"
+                data-direccion="{{ proveedor.direccion or '' }}"
+                data-telefono="{{ proveedor.telefono or '' }}"
+                data-celular="{{ proveedor.celular or '' }}"
+                data-contacto="{{ proveedor.contacto or '' }}">
+
                 <td>{{ proveedor.id }}</td>
-                
-                <td>{{ proveedor.cuit }}</td>
+
                 <td>{{ proveedor.concepto }}</td>
-                <td>{{ proveedor.celular }}</td>
-                <td>{{ proveedor.mail }}</td>
+
                 <td>{{ proveedor.direccion }}</td>
-                <td>{{ proveedor.localidad }}</td>
+
+                <td>{{ proveedor.telefono }}</td>
+
+                <td>{{ proveedor.celular }}</td>
+
+                <td>{{ proveedor.contacto }}</td>
+
+                <td>{{ proveedor.activo }}</td>
+
                 <td>
-                    <a class="btn btn-warning btn-sm" href="{{ url_for('entidades.proveedor_edit', id=proveedor.id) }}">
+                    <a class="btn btn-warning btn-sm"
+                       href="{{ url_for('entidades.proveedor_edit', id=proveedor.id) }}">
                         Editar
                     </a>
-                    <a class="btn btn-danger btn-sm"
-                       onclick="return confirm('¿Desea borrar el proveedor?')"
-                       href="{{ url_for('entidades.proveedor_destroy', id=proveedor.id) }}">
-                        Eliminar
-                    </a>
                 </td>
+
             </tr>
+
             {% endfor %}
+
         </tbody>
+
     </table>
 
+    <!-- PAGINACION -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <div class="text-muted" id="infoPaginacion"></div>
+
+        <nav>
+            <ul class="pagination mb-0" id="paginador"></ul>
+        </nav>
+
+    </div>
+
 </div>
+
+<script>
+
+    const proveedoresPorPagina = 15;
+
+    let paginaActual = 1;
+
+    function filtrarProveedores() {
+
+        let texto = document.getElementById('buscarProveedor')
+            .value.toLowerCase().trim();
+
+        let filas = Array.from(
+            document.querySelectorAll('.fila-proveedor')
+        );
+
+        let proveedoresFiltrados = filas.filter(function (fila) {
+
+            let concepto = (fila.dataset.concepto || '').toLowerCase();
+            let direccion = (fila.dataset.direccion || '').toLowerCase();
+            let telefono = (fila.dataset.telefono || '').toLowerCase();
+            let celular = (fila.dataset.celular || '').toLowerCase();
+            let contacto = (fila.dataset.contacto || '').toLowerCase();
+
+            return concepto.includes(texto) ||
+                   direccion.includes(texto) ||
+                   telefono.includes(texto) ||
+                   celular.includes(texto) ||
+                   contacto.includes(texto);
+
+        });
+
+        paginaActual = 1;
+
+        mostrarPagina(proveedoresFiltrados);
+    }
+
+
+    function mostrarPagina(proveedoresFiltrados) {
+
+        let total = proveedoresFiltrados.length;
+
+        let totalPaginas = Math.ceil(total / proveedoresPorPagina);
+
+        if (paginaActual > totalPaginas) {
+            paginaActual = Math.max(1, totalPaginas);
+        }
+
+        let inicio = (paginaActual - 1) * proveedoresPorPagina;
+
+        let fin = inicio + proveedoresPorPagina;
+
+        let filas = document.querySelectorAll('.fila-proveedor');
+
+        // Ocultar todos los proveedores
+        filas.forEach(function (fila) {
+            fila.style.display = 'none';
+        });
+
+        // Mostrar proveedores de la página actual
+        proveedoresFiltrados.slice(inicio, fin).forEach(function (fila) {
+            fila.style.display = '';
+        });
+
+        // Cantidad encontrada
+        document.getElementById('cantidadProveedores').textContent =
+            'Proveedores encontrados: ' + total;
+
+        // Información de paginación
+        document.getElementById('infoPaginacion').textContent =
+            total === 0
+                ? 'No hay proveedores'
+                : 'Mostrando ' + (inicio + 1) + ' al ' +
+                  Math.min(fin, total) + ' de ' + total;
+
+        // Construir paginador
+        let paginador = document.getElementById('paginador');
+
+        paginador.innerHTML = '';
+
+        if (totalPaginas <= 1) {
+            return;
+        }
+
+        // Anterior
+        agregarBoton('Anterior', paginaActual - 1, paginaActual === 1);
+
+        // Números de página
+        for (let i = 1; i <= totalPaginas; i++) {
+
+            let li = document.createElement('li');
+
+            li.className = 'page-item' +
+                (i === paginaActual ? ' active' : '');
+
+            let boton = document.createElement('button');
+
+            boton.className = 'page-link';
+
+            boton.textContent = i;
+
+            boton.type = 'button';
+
+            boton.addEventListener('click', function () {
+
+                paginaActual = i;
+
+                mostrarPagina(proveedoresFiltrados);
+
+            });
+
+            li.appendChild(boton);
+
+            paginador.appendChild(li);
+        }
+
+        // Siguiente
+        agregarBoton('Siguiente', paginaActual + 1,
+            paginaActual === totalPaginas);
+
+
+        function agregarBoton(texto, pagina, deshabilitado) {
+
+            let li = document.createElement('li');
+
+            li.className = 'page-item' +
+                (deshabilitado ? ' disabled' : '');
+
+            let boton = document.createElement('button');
+
+            boton.className = 'page-link';
+
+            boton.textContent = texto;
+
+            boton.type = 'button';
+
+            boton.disabled = deshabilitado;
+
+            boton.addEventListener('click', function () {
+
+                paginaActual = pagina;
+
+                mostrarPagina(proveedoresFiltrados);
+
+            });
+
+            li.appendChild(boton);
+
+            paginador.appendChild(li);
+        }
+
+    }
+
+
+    function limpiarFiltros() {
+
+        document.getElementById('buscarProveedor').value = '';
+
+        filtrarProveedores();
+
+        document.getElementById('buscarProveedor').focus();
+
+    }
+
+
+    // BUSQUEDA AUTOMATICA INMEDIATA
+    document.getElementById('buscarProveedor')
+        .addEventListener('input', filtrarProveedores);
+
+
+    // Inicializar listado
+    filtrarProveedores();
+
+</script>
 
 {% endblock %}

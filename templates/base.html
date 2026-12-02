@@ -179,33 +179,7 @@
 
                         </li>
 
-                        <!-- ================= TABLAS ENTIDADES ================= -->
-                        <li class="dropdown-submenu">
-
-                            <a class="dropdown-item dropdown-toggle" href="#">
-                                Tablas Entidades
-                            </a>
-
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item" href="{{ url_for('entidades.articulos') }}">
-                                        Artículos
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{{ url_for('entidades.clientes') }}">
-                                        Clientes
-                                    </a>
-                                </li>
-
-                                <li>
-                                    <a class="dropdown-item" href="{{ url_for('entidades.proveedores') }}">
-                                        Proveedores
-                                    </a>
-                                </li>
-                            </ul>
-
-                        </li>
+                        
 
                         <li>
                             <a class="dropdown-item" href="{{ url_for('soporte.tablagral') }}">
@@ -224,7 +198,41 @@
             </ul>
             <!-- termina TABLAS-->
 
+            <!-- empieza ENTIDADES-->
+            <ul class="navbar-nav ms-auto">
+                <!-- ===================================================== -->
+                <!-- ENTIDADES -->
+                <!-- ===================================================== -->
+                <li class="nav-item dropdown">
 
+                    <a class="nav-link dropdown-toggle" href="#" id="menuEntidades" role="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+
+                        Entidades
+                    </a>
+
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('entidades.articulos') }}">
+                                Artículos
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('entidades.clientes') }}">
+                                Clientes
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('entidades.proveedores') }}">
+                                Proveedores
+                            </a>
+                        </li> 
+                    </ul>
+                </li>
+            </ul>            
+
+           
             <!-- empieza STOCK-->
             <ul class="navbar-nav ms-auto">
                 <!-- ===================================================== -->
@@ -330,14 +338,14 @@
                         <li class="dropdown-submenu">
 
                             <a class="dropdown-item dropdown-toggle" href="#">
-                                Tarjetas de Crédito
+                                Tarjetas de Crédito y Débito
                             </a>
 
                             <ul class="dropdown-menu">
 
                                 <li>
-                                    <a class="dropdown-item" href="{{ url_for('stock.existencias') }}">
-                                        Tarjetas
+                                    <a class="dropdown-item" href="{{ url_for('soporte.tarjetas') }}">
+                                        Tarjetas de Crédito y Débito
                                     </a>
                                 </li>
                                 <li>
@@ -479,9 +487,6 @@
             </div>
         </div>
     </nav>
-
-
-
 
     <template>
         <div class="d-flex">

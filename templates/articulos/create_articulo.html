@@ -1,245 +1,993 @@
-{% extends 'base.html' %} {% block content %}
+{% extends 'base.html' %}
 
-<div class="container my-4">
-    <form method="post" action="/guardar_articulo" enctype="multipart/form-data">
-        <div class="card">
-            <div class="card-header">Ingresar Artículo</div>
+{% block content %}
 
-            <div class="card-body">
-                <h5 class="card-title">Datos del Artículo</h5>
+<!doctype html>
+<html lang="es">
 
-                <div class="row">
-                    <div class="col-md-3">
-                        <label>Código</label>
-                        <input class="form-control campo-edicion" type="text" name="txtCodigo" />
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Vista previa - Ingresar artículo</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../static/css/styles.css">
+
+    <style>
+        body {
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .preview-wrap {
+            max-width: 1500px;
+            margin: 28px auto;
+            padding: 0 18px;
+        }
+
+        .form-shell {
+            border: 1px solid #dce3eb;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 28px rgba(31, 45, 61, .08);
+            background: #fff;
+        }
+
+        /* ENCABEZADO */
+
+        .form-heading {
+            background: linear-gradient(110deg, #123c68, #1769aa);
+            color: #fff;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .heading-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .form-heading h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .form-heading p {
+            margin: 2px 0 0;
+            color: #dcecff;
+            font-size: .78rem;
+        }
+
+        .heading-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        .heading-actions .btn {
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .heading-actions .btn-light {
+            color: #174b78;
+        }
+
+        /* TARJETAS */
+
+        .section-card {
+            height: 100%;
+            border: 1px solid #dfe6ee;
+            border-radius: 10px;
+            padding: 18px;
+            background: #fff;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #174b78;
+            font-size: 1rem;
+            font-weight: 700;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e8edf2;
+        }
+
+        .section-title i {
+            color: #2879b9;
+        }
+
+        /* ROTULOS GENERALES */
+
+        .form-label {
+            color: #455468;
+            font-size: 1rem !important;
+            font-weight: 600;
+            margin-bottom: 0;
+            flex: 0 0 118px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 33px;
+            height: 33px;
+            padding: .25rem .5rem;
+            font-size: .86rem;
+        }
+
+        /* ETIQUETAS Y CAMPOS */
+
+        .section-card .row>[class*="col-"]:has(> .form-label) {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-card .row>[class*="col-"]:has(> .form-label)>.form-control,
+        .section-card .row>[class*="col-"]:has(> .form-label)>.form-select {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        /* DESCRIPCION */
+
+        .section-card .row>[class*="col-"]:has(> textarea.form-control) {
+            display: block;
+        }
+
+        .section-card textarea.form-control {
+            height: auto;
+            min-height: 88px;
+        }
+
+        textarea.form-control {
+            min-height: 112px;
+            resize: vertical;
+        }
+
+        /* CAMPOS */
+
+        .campo-edicion {
+            background-color: #fff8e7 !important;
+            border: 1px solid #e3d5b8;
+            border-radius: 6px;
+        }
+
+        .campo-edicion:focus {
+            background-color: #fff3d6 !important;
+            border-color: #cdbb96;
+            box-shadow: 0 0 0 .2rem rgba(205, 187, 150, .2);
+        }
+
+        /* ACTIVO Y OFERTA */
+
+        .check-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            padding: 12px 14px;
+            background: #f7f9fc;
+            border: 1px solid #e4eaf0;
+            border-radius: 8px;
+        }
+
+        .check-panel .form-check-label {
+            font-size: 1rem !important;
+            font-weight: 600;
+        }
+
+        /* FECHAS */
+
+        .status-date-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+        .status-checks {
+            flex: 0 0 auto;
+            padding: 8px 10px;
+            gap: 12px;
+            white-space: nowrap;
+        }
+
+        .status-date-field {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .status-date-field .form-label {
+            flex: 0 0 auto;
+            font-size: .90rem !important;
+            white-space: nowrap;
+        }
+
+        .status-date-field .form-control {
+            flex: 1 1 auto;
+            min-width: 105px;
+            max-width: 145px;
+            height: 30px;
+            min-height: 30px;
+            padding: .2rem .35rem;
+            font-size: .78rem;
+        }
+
+        /* ==========================================
+           COSTOS Y PRECIOS DE REFERENCIA
+           ========================================== */
+
+        .price-main {
+            background: #f8fbff;
+            border-color: #d6e5f3;
+        }
+
+        .price-grid {
+            display: grid;
+
+            /* Columna de ganancia y dos columnas de precios */
+            grid-template-columns: 105px minmax(0, 1fr) minmax(0, 1fr);
+
+            column-gap: 20px;
+            row-gap: 12px;
+            align-items: center;
+            padding: 12px 8px;
+        }
+
+        /* CONTENEDOR DE CADA PRECIO */
+
+        .price-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        /* ROTULOS DE LOS PRECIOS */
+
+        .price-item .form-label {
+            flex: 0 0 135px;
+            width: 135px;
+            min-width: 135px;
+            font-size: 15px !important;
+            font-weight: 500;
+            line-height: 1.25;
+            margin: 0;
+        }
+
+        /* CUADROS DE VALORES */
+
+        .price-item .form-control {
+            flex: 0 0 110px;
+            width: 110px;
+            min-width: 110px;
+            max-width: 110px;
+            height: 28px;
+            min-height: 28px;
+            padding: .1rem .3rem;
+            font-size: 14px;
+        }
+
+        /* PRIMERA FILA: PRECIOS SIN IVA */
+
+        .price-grid>.price-item:nth-child(1) {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .price-grid>.price-item:nth-child(2) {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        /* SEGUNDA FILA: PRECIOS CON IVA */
+
+        .price-grid>.price-item:nth-child(3) {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .price-grid>.price-item:nth-child(4) {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        /* TERCERA FILA: GANANCIA SOLA */
+
+        .price-grid>.price-gain {
+            grid-column: 1 / 4;
+            grid-row: 3;
+
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+
+            padding: 5px 0;
+        }
+
+        .price-gain .form-label {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 0;
+            font-size: 15px !important;
+        }
+
+        .price-gain .form-control {
+            flex: 0 0 85px;
+            width: 85px;
+            min-width: 85px;
+            max-width: 85px;
+        }
+
+        .price-gain span {
+            font-size: 15px;
+        }
+
+        /* CUARTA FILA: PRECIOS CALCULADOS */
+
+        .price-grid>.price-item:nth-child(6) {
+            grid-column: 2;
+            grid-row: 4;
+        }
+
+        .price-grid>.price-item:nth-child(7) {
+            grid-column: 3;
+            grid-row: 4;
+        }
+
+        /* QUINTA FILA: PRECIO FINAL */
+
+        .price-grid>.price-final {
+            grid-column: 3;
+            grid-row: 5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .price-final .form-label {
+            flex: 0 0 135px;
+            width: 135px;
+            min-width: 135px;
+        }
+
+        .price-final .form-control {
+            flex: 0 0 110px;
+            width: 110px;
+            min-width: 110px;
+            max-width: 110px;
+        }
+
+        /* RESULTADOS CALCULADOS */
+
+        .price-result {
+            background: #edf6ff !important;
+            border-color: #b8d5ed !important;
+            font-weight: 700;
+            color: #174b78;
+        }
+
+        /* EXISTENCIA */
+
+        .readonly-field {
+            background: #edf0f3 !important;
+        }
+
+        /* IMAGEN */
+
+        .photo-box {
+            border: 1px dashed #b9c7d5;
+            border-radius: 8px;
+            padding: 13px;
+            background: #fafcff;
+        }
+
+        .hint {
+            color: #748194;
+            font-size: .78rem;
+            margin-top: 4px;
+        }
+
+        /* ==========================================
+           ADAPTACION PARA PANTALLAS PEQUEÑAS
+           ========================================== */
+
+        @media (max-width: 1100px) {
+
+            .status-date-row {
+                flex-wrap: wrap;
+            }
+
+            .status-date-field {
+                flex: 1 1 230px;
+            }
+
+        }
+
+        @media (max-width: 767px) {
+
+            .preview-wrap {
+                margin: 12px auto;
+                padding: 0 8px;
+            }
+
+            .section-card {
+                padding: 14px;
+            }
+
+            .form-heading {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .heading-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            /* PRECIOS EN UNA COLUMNA EN MOVILES */
+
+            .price-grid {
+                grid-template-columns: 1fr;
+                row-gap: 12px;
+            }
+
+            .price-grid>.price-item,
+            .price-grid>.price-gain,
+            .price-grid>.price-final {
+                grid-column: 1;
+                grid-row: auto;
+            }
+
+            .price-item .form-label,
+            .price-final .form-label {
+                flex-basis: 115px;
+                width: 115px;
+                min-width: 115px;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <main class="preview-wrap">
+
+        <form class="form-shell" method="post" action="{{ url_for('entidades.guardar_articulo') }}" enctype="multipart/form-data">
+
+
+
+            <!-- ENCABEZADO -->
+
+            <header class="form-heading">
+
+                <div class="heading-title">
+
+                    <i class="fa-solid fa-box-open fa-xl"></i>
+
+                    <div>
+                        <h1>Ingresar artículo</h1>
+                        <p>Alta de productos · Datos generales, clasificación y precios</p>
                     </div>
 
-                    <div class="col-md-3">
-                        <label>Código Barras</label>
-                        <input class="form-control campo-edicion" type="text" name="txtCodigoBarras" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label>Concepto</label>
-                        <input class="form-control campo-edicion" type="text" name="txtConcepto" />
-                    </div>
-
-                    <br />
-
-                    <div class="row">
-                        <div class="col-md-12">
-                            <label>Descripción</label>
-                            <textarea class="form-control campo-edicion" name="txtDescripcion" rows="3"></textarea>
-                        </div>
-                    </div>
-
-                    <br />
-
-                    <div class="row">
-                        <div class="col-md-2">
-                            <label>Rubro</label>
-                            <select class="form-control" name="txtRubro">
-                                <option value="">Seleccione</option>
-                                {% for r in rubros %}
-                                <option value="{{r.id}}">{{r.concepto}}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-
-                        <div class="col-md-2">
-                            <label>Proveedor</label>
-                            <select class="form-control" name="txtProveedor">
-                                <option value="">Seleccione</option>
-                                {% for p in proveedores %}
-                                <option value="{{p.id}}">{{p.concepto}}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="col-md-2">
-                            <label>Marca</label>
-                            <select class="form-control" name="txtMarca">
-                                <option value="">Seleccione</option>
-                                {% for m in marcas %}
-                                <option value="{{m.id}}">{{m.concepto}}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <!-- </div>
-
-                    <br />
-                    <br />
-
-                    <div class="row">-->
-                        <div class="col-md-1">
-                            <label>Pto.Repone</label>
-                            <input class="form-control campo-edicion" type="number" step="0.01"
-                                name="txtPuntoReposicion" />
-                        </div>
-
-                        <div class="col-md-1">
-                            <label>Existencia</label>
-                            <input class="form-control campo-edicion" type="number" step="0.01" name="txtExistencia"
-                                value="0" readonly />
-                        </div>
-
-                        <div class="col-md-2">
-                            <label>Unidad Medida</label>
-                            <select class="form-control campo-edicion" name="txtUnidad">
-                                <option value="">Seleccione</option>
-                                {% for u in unidades %}
-                                <option value="{{u.id}}">{{u.concepto}}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="col-md-2">
-                            <label>Tipo IVA</label>
-                            <select class="form-control campo-edicion" name="txtIVA">
-                                <option value="">Seleccione</option>
-                                {% for iva in tiposiva %}
-                                <option value="{{iva.id}}">{{iva.concepto}}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                    </div>
-
-                    <br />
-                    <div class="col-md-2">
-                        <label>Precio Dólar sin Iva</label>
-                        <input class="form-control campo-edicion" type="number" step="0.01" name="txtDolar" />
-                    </div>
-                    <div class="col-md-2">
-                        <label>Precio Pesos sin Iva</label>
-                        <input class="form-control campo-edicion" type="number" step="0.01" name="txtPrecio" />
-                    </div>
-
-
-                    <!--</div>
-
-
-                <div class="row">-->
-
-
-                    <div class="col-md-2">
-                        <label>Precio Costo Pesos</label>
-                        <input id="txtPrecioCosto" class="form-control campo-edicion" type="number" step="0.01"
-                            name="txtPrecioCosto">
-                    </div>
-
-                    <br />
                 </div>
-                <div class="row">
-                    <div class="col-md-2">
-                        <label>% Ganancia Minorista</label>
-                        <input id="txtPorcentajeGanancia" class="form-control campo-edicion" type="number" step="0.01"
-                            name="txtPorcentajeGanancia">
-                    </div>
 
-                    <div class="col-md-2">
-                        <label>Precio Minorista Pesos</label>
-                        <input id="txtPrecioMinorista" class="form-control campo-edicion" type="number" step="0.01"
-                            name="txtPrecioMinorista">
-                    </div>
+                <div class="heading-actions">
 
-                    <div class="col-md-2">
-                        <label>% Ganancia Mayorista</label>
-                        <input id="txtPorcentajeGananciaMayorista" class="form-control campo-edicion" type="number"
-                            step="0.01" name="txtPorcentajeGananciaMayorista">
-                    </div>
+                    <a href="#" class="btn btn-light btn-sm">
+                        <i class="fa-solid fa-arrow-left me-1"></i>
+                        Regresar
+                    </a>
 
-                    <div class="col-md-2">
-                        <label>Precio Mayorista Pesos</label>
-                        <input id="txtPrecioMayorista" class="form-control campo-edicion" type="number" step="0.01"
-                            name="txtPrecioMayorista">
-                    </div>
-                    <br />
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        Guardar artículo
+                    </button>
 
-                    <div class="col-md-2">
-                        <label>Fecha Vencimiento</label>
-                        <input class="form-control campo-edicion" type="date" name="txtFechaVencimiento" />
-                    </div>
-
-                    <div class="col-md-2">
-                        <label>Fecha Última Carga</label>
-                        <input class="form-control campo-edicion" type="date" name="txtFechaUltimaCarga" />
-                    </div>
                 </div>
 
-                <br />
+            </header>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <label>Foto</label>
-                        <input class="form-control campo-edicion" type="file" name="txtFoto" />
+            <div class="p-3 p-lg-4">
+
+                <!-- DATOS GENERALES Y CLASIFICACION -->
+
+                <div class="row g-3 mb-3">
+
+                    <!-- DATOS DEL ARTICULO -->
+
+                    <div class="col-lg-8 col-md-8">
+
+                        <section class="section-card">
+
+                            <h2 class="section-title">
+                                <i class="fa-regular fa-rectangle-list"></i>
+                                Datos del artículo
+                            </h2>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="txtCodigo">Código</label>
+                                    <input class="form-control campo-edicion" id="txtCodigo" name="txtCodigo"
+                                        type="text">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="txtCodigoBarras">Código de barras</label>
+                                    <input class="form-control campo-edicion" id="txtCodigoBarras"
+                                        name="txtCodigoBarras" type="text">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="txtConcepto">Concepto</label>
+                                    <input class="form-control campo-edicion" id="txtConcepto" name="txtConcepto"
+                                        type="text">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="txtDescripcion">Descripción</label>
+                                    <textarea class="form-control campo-edicion" id="txtDescripcion"
+                                        name="txtDescripcion" rows="4"></textarea>
+                                </div>
+
+                                <!-- ACTIVO Y FECHAS -->
+
+                                <div class="col-12">
+
+                                    <div class="status-date-row">
+
+                                        <div class="check-panel status-checks">
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="txtActivo"
+                                                    name="txtActivo" value="1" checked>
+                                                <label class="form-check-label" for="txtActivo">
+                                                    Activo
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="txtOferta"
+                                                    name="txtOferta" value="1">
+                                                <label class="form-check-label" for="txtOferta">
+                                                    Oferta
+                                                </label>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="status-date-field">
+                                            <label class="form-label" for="txtFechaVencimiento">
+                                                Fecha de vencimiento
+                                            </label>
+                                            <input class="form-control campo-edicion" id="txtFechaVencimiento"
+                                                name="txtFechaVencimiento" type="date">
+                                        </div>
+
+                                        <div class="status-date-field">
+                                            <label class="form-label" for="txtFechaUltimaCarga">
+                                                Fecha última carga
+                                            </label>
+                                            <input class="form-control campo-edicion" id="txtFechaUltimaCarga"
+                                                name="txtFechaUltimaCarga" type="date">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
                     </div>
 
-                    <div class="col-md-3">
-                        <br />
-                        <input type="checkbox" name="txtActivo" value="1" /> Activo
+                    <!-- CLASIFICACION Y STOCK -->
+
+                    <div class="col-lg-4 col-md-4">
+
+                        <section class="section-card">
+
+                            <h2 class="section-title">
+                                <i class="fa-solid fa-tags"></i>
+                                Clasificación y stock
+                            </h2>
+
+                            <div class="row g-3">
+
+                                <div class="col-12">
+                                    <label class="form-label" for="txtRubro">Rubro</label>
+                                    <select class="form-select campo-edicion" id="txtRubro" name="txtRubro">
+                                        <option value="">Seleccione</option>
+                                        {% for r in rubros %}
+                                        <option value="{{ r.id }}">{{ r.concepto }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="txtProveedor">Proveedor</label>
+                                    <select class="form-select campo-edicion" id="txtProveedor" name="txtProveedor">
+                                        <option value="">Seleccione</option>
+                                        {% for p in proveedores %}
+                                        <option value="{{ p.id }}">{{ p.concepto }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="txtMarca">Marca</label>
+                                    <select class="form-select campo-edicion" id="txtMarca" name="txtMarca">
+                                        <option value="">Seleccione</option>
+                                        {% for m in marcas %}
+                                        <option value="{{ m.id }}">{{ m.concepto }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-6 col-md-12">
+                                    <label class="form-label" for="txtUnidad">Unid.Medida</label>
+                                    <select class="form-select campo-edicion" id="txtUnidad" name="txtUnidad">
+                                        {% for u in unidades %}
+                                        <option value="{{ u.id }}" {% if u.concepto|lower|trim == 'unidades' %}selected{% endif %}>{{ u.concepto }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-6 col-md-12">
+                                    <label class="form-label" for="txtIVA">Tipo IVA</label>
+                                    <select class="form-select campo-edicion" id="txtIVA" name="txtIVA">
+                                        <option value="">Seleccione</option>
+                                        {% for t in tiposiva %}
+                                        <option value="{{ t.id }}" {% if '21' in (t.concepto|string) %}selected{% endif %}>{{ t.concepto }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-6 col-md-6">
+                                    <label class="form-label" for="txtPuntoReposicion">
+                                        Pto. reposición
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtPuntoReposicion"
+                                        name="txtPuntoReposicion" type="number" step="0.01" value="1">
+                                </div>
+
+                                <div class="col-6 col-md-6">
+                                    <label class="form-label" for="txtExistencia">Existencia</label>
+                                    <input class="form-control readonly-field" id="txtExistencia" name="txtExistencia"
+                                        type="number" step="0.01" value="0" readonly>
+                                </div>
+
+                            </div>
+
+                        </section>
+
                     </div>
 
-                    <div class="col-md-3">
-                        <br />
-                        <input type="checkbox" name="txtOferta" value="1" /> Oferta
-                    </div>
                 </div>
 
-                <br />
+                <!-- COSTOS Y PRECIOS -->
 
-                <button class="btn btn-success">Guardar</button>
-                <a href="{{ url_for('entidades.articulos') }}" class="btn btn-primary">Regresar</a>
+                <div class="row g-3">
+
+                    <div class="col-lg-8">
+
+                        <section class="section-card price-main">
+
+                            <h2 class="section-title">
+                                <i class="fa-solid fa-dollar-sign"></i>
+                                Costos y precios de referencia
+                            </h2>
+
+                            <div class="price-grid">
+
+                                <!-- PRECIO DOLAR SIN IVA -->
+
+                                <div class="price-item">
+                                    <label class="form-label" for="txtDolar">
+                                        Precio dólar s/IVA
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtDolar" name="txtDolar"
+                                        type="number" min="0.01" step="0.01" value="1">
+                                </div>
+
+                                <!-- PRECIO PESOS SIN IVA -->
+
+                                <div class="price-item">
+                                    <label class="form-label" for="txtPrecio">
+                                        Precio pesos s/IVA
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtPrecio" name="txtPrecio"
+                                        type="number" min="0.01" step="0.01" value="1">
+                                </div>
+
+                                <!-- PRECIO DOLAR CON IVA -->
+
+                                <div class="price-item">
+                                    <label class="form-label" for="txtDolarConIVA">
+                                        Precio dólar c/IVA
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtDolarConIVA" name="txtDolarConIVA"
+                                        type="number" min="0.01" step="0.01" value="1">
+                                </div>
+
+                                <!-- PRECIO PESOS CON IVA -->
+
+                                <div class="price-item">
+                                    <label class="form-label" for="txtPrecioConIVA">
+                                        Precio pesos c/IVA
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtPrecioConIVA"
+                                        name="txtPrecioConIVA" type="number" min="0.01" step="0.01" value="1">
+                                </div>
+
+                                <!-- GANANCIA: FILA EXCLUSIVA -->
+
+                                <div class="price-item price-gain">
+                                    <label class="form-label" for="txtPorcentajeGanancia">
+                                        Ganancia
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtPorcentajeGanancia"
+                                        name="txtPorcentajeGanancia" type="number" step="0.01">
+                                    <span>%</span>
+                                </div>
+
+                                <!-- PRECIO VENTA DOLAR CALCULADO -->
+
+                                <div class="price-item">
+                                    <label class="form-label" for="txtPrecioVentaDolarCalculado">
+                                        Precio venta dólar calculado
+                                    </label>
+                                    <input class="form-control price-result" id="txtPrecioVentaDolarCalculado"
+                                        name="txtPrecioVentaDolarCalculado" type="number" step="0.01" readonly>
+                                </div>
+
+                                <!-- PRECIO VENTA PESOS CALCULADO -->
+
+                                <div class="price-item">
+                                    <label class="form-label" for="txtPrecioMinorista">
+                                        Precio venta pesos calculado
+                                    </label>
+                                    <input class="form-control price-result" id="txtPrecioMinorista"
+                                        name="txtPrecioMinorista" type="number" step="0.01" readonly>
+                                </div>
+
+                                <!-- PRECIO VENTA PESOS FINAL -->
+
+                                <div class="price-item price-final">
+                                    <label class="form-label" for="txtPrecioVentaPesosFinal">
+                                        Precio venta pesos final
+                                    </label>
+                                    <input class="form-control campo-edicion" id="txtPrecioVentaPesosFinal"
+                                        name="txtPrecioVentaPesosFinal" type="number" step="0.01">
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+                    <!-- IMAGEN DEL ARTICULO -->
+
+                    <div class="col-lg-4">
+
+                        <section class="section-card">
+
+                            <h2 class="section-title">
+                                <i class="fa-regular fa-image"></i>
+                                Imagen del artículo
+                            </h2>
+
+                            <div class="photo-box">
+
+                                <label class="form-label" for="txtFoto">
+                                    Seleccionar fotografía
+                                </label>
+
+                                <input class="form-control campo-edicion" id="txtFoto" name="txtFoto" type="file"
+                                    accept="image/*">
+
+                                <div class="hint">
+                                    Formatos de imagen habituales. La carga real se realizará desde Flask.
+                                </div>
+
+                            </div>
+
+                            <div class="mt-3 rounded-3 p-3" style="background:#f7f9fc">
+
+                                <div class="small fw-semibold text-secondary mb-1">
+                                    Vista de organización
+                                </div>
+
+                                <div class="small text-secondary">
+                                    En este espacio podremos incorporar luego una vista previa de la fotografía, si
+                                    querés.
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+                </div>
+
             </div>
-        </div>
-    </form>
-</div>
+
+        </form>
+
+    </main>
 
 
-<script>
-    function calcularPrecios() {
 
-        const costo = parseFloat(
-            document.getElementById('txtPrecioCosto').value
-        ) || 0;
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Fecha de última carga: completar con la fecha local actual.
+            const campoFechaUltimaCarga = document.getElementById("txtFechaUltimaCarga");
+            if (campoFechaUltimaCarga && !campoFechaUltimaCarga.value) {
+                const hoy = new Date();
+                const fechaLocal = [
+                    hoy.getFullYear(),
+                    String(hoy.getMonth() + 1).padStart(2, "0"),
+                    String(hoy.getDate()).padStart(2, "0")
+                ].join("-");
+                campoFechaUltimaCarga.value = fechaLocal;
+            }
 
-        const gananciaMinorista = parseFloat(
-            document.getElementById('txtPorcentajeGanancia').value
-        ) || 0;
+            // Copiar el código al código de barras al salir del campo,
+            // solamente si el código de barras todavía está vacío.
+            const campoCodigo = document.getElementById("txtCodigo");
+            const campoCodigoBarras = document.getElementById("txtCodigoBarras");
+            campoCodigo?.addEventListener("blur", function () {
+                if (campoCodigoBarras && !campoCodigoBarras.value.trim()) {
+                    campoCodigoBarras.value = campoCodigo.value.trim();
+                }
+            });
 
-        const gananciaMayorista = parseFloat(
-            document.getElementById('txtPorcentajeGananciaMayorista').value
-        ) || 0;
+            const campoDolar = document.getElementById("txtDolar");
+            const campoDolarIVA = document.getElementById("txtDolarConIVA");
+            const campoPesos = document.getElementById("txtPrecio");
+            const campoPesosIVA = document.getElementById("txtPrecioConIVA");
+            const campoGanancia = document.getElementById("txtPorcentajeGanancia");
+            const campoVentaDolar = document.getElementById("txtPrecioVentaDolarCalculado");
+            const campoVentaPesos = document.getElementById("txtPrecioMinorista");
+            const campoVentaPesosFinal = document.getElementById("txtPrecioVentaPesosFinal");
+            const campoIVA = document.getElementById("txtIVA");
+            const cotizacionVisible = document.getElementById("dolarVenta");
 
-        // Calcular precio minorista
-        const precioMinorista =
-            costo + (costo * gananciaMinorista / 100);
+            let cotizacionDolar = 0;
+            let ultimaFuente = "dolar";
 
-        document.getElementById('txtPrecioMinorista').value =
-            precioMinorista.toFixed(2);
+            function numero(valor, defecto = 1) {
+                if (valor === null || valor === undefined || String(valor).trim() === "") return defecto;
+                const n = Number(String(valor).replace(",", "."));
+                return Number.isFinite(n) ? n : defecto;
+            }
 
-        // Calcular precio mayorista
-        const precioMayorista =
-            costo + (costo * gananciaMayorista / 100);
+            function porcentajeIVA() {
+                const texto = campoIVA?.selectedOptions?.[0]?.textContent || "";
+                const coincidencia = texto.match(/[0-9]+(?:[,.][0-9]+)?/);
+                return coincidencia ? Number(coincidencia[0].replace(",", ".")) : 0;
+            }
 
-        document.getElementById('txtPrecioMayorista').value =
-            precioMayorista.toFixed(2);
-    }
+            function ponerImporte(campo, valor) {
+                if (campo && Number.isFinite(valor)) {
+                    campo.value = valor.toFixed(2);
+                }
+            }
 
-    // Cambios en precio costo
-    document.getElementById('txtPrecioCosto')
-        .addEventListener('input', calcularPrecios);
+            function calcular(source = ultimaFuente) {
+                const factorIVA = 1 + (porcentajeIVA() / 100);
+                const ganancia = Math.max(0, numero(campoGanancia?.value, 0));
+                const factorGanancia = 1 + (ganancia / 100);
+                let dolarSinIVA;
 
-    // Cambios en ganancia minorista
-    document.getElementById('txtPorcentajeGanancia')
-        .addEventListener('input', calcularPrecios);
+                // Convertir el importe ingresado a una base común: dólar sin IVA.
+                switch (source) {
+                    case "pesos":
+                        if (cotizacionDolar <= 0) return;
+                        dolarSinIVA = numero(campoPesos.value, 1) / cotizacionDolar;
+                        break;
+                    case "dolarIVA":
+                        dolarSinIVA = numero(campoDolarIVA.value, 1) / factorIVA;
+                        break;
+                    case "pesosIVA":
+                        if (cotizacionDolar <= 0) return;
+                        dolarSinIVA = numero(campoPesosIVA.value, 1) / cotizacionDolar / factorIVA;
+                        break;
+                    default:
+                        dolarSinIVA = numero(campoDolar.value, 1);
+                        break;
+                }
 
-    // Cambios en ganancia mayorista
-    document.getElementById('txtPorcentajeGananciaMayorista')
-        .addEventListener('input', calcularPrecios);
+                if (!Number.isFinite(dolarSinIVA) || dolarSinIVA <= 0) return;
 
-</script>
+                const dolarConIVA = dolarSinIVA * factorIVA;
+                const pesosSinIVA = cotizacionDolar > 0 ? dolarSinIVA * cotizacionDolar : null;
+                const pesosConIVA = pesosSinIVA !== null ? pesosSinIVA * factorIVA : null;
 
+                // No reescribir el campo que el usuario está editando.
+                if (source !== "dolar") ponerImporte(campoDolar, dolarSinIVA);
+                if (source !== "dolarIVA") ponerImporte(campoDolarIVA, dolarConIVA);
+
+                if (pesosSinIVA !== null) {
+                    if (source !== "pesos") ponerImporte(campoPesos, pesosSinIVA);
+                    if (source !== "pesosIVA") ponerImporte(campoPesosIVA, pesosConIVA);
+
+                    const ventaPesosCalculada = pesosConIVA * factorGanancia;
+                    ponerImporte(campoVentaPesos, ventaPesosCalculada);
+                    ponerImporte(campoVentaPesosFinal, ventaPesosCalculada);
+                }
+
+                const ventaDolarCalculada = dolarConIVA * factorGanancia;
+                ponerImporte(campoVentaDolar, ventaDolarCalculada);
+            }
+
+            // Calcular al terminar de editar cada importe, no en cada tecla.
+            [
+                [campoDolar, "dolar"],
+                [campoDolarIVA, "dolarIVA"],
+                [campoPesos, "pesos"],
+                [campoPesosIVA, "pesosIVA"]
+            ].forEach(([campo, fuente]) => {
+                campo?.addEventListener("change", function () {
+                    ultimaFuente = fuente;
+                    calcular(fuente);
+                });
+            });
+
+            // Si cambia IVA o ganancia, recalcular usando el último costo ingresado.
+            campoGanancia?.addEventListener("change", () => calcular(ultimaFuente));
+            campoIVA?.addEventListener("change", () => calcular(ultimaFuente));
+
+            function leerCotizacion() {
+                if (!cotizacionVisible) return;
+                const texto = cotizacionVisible.textContent || "";
+                const limpio = texto.replace(/[^0-9.,-]/g, "").replace(/\./g, "").replace(",", ".");
+                const valor = Number(limpio);
+                if (Number.isFinite(valor) && valor > 0) {
+                    cotizacionDolar = valor;
+                    calcular(ultimaFuente);
+                }
+            }
+
+            // La cotización puede llegar asincrónicamente desde base.html.
+            if (cotizacionVisible) {
+                leerCotizacion();
+                new MutationObserver(leerCotizacion).observe(cotizacionVisible, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+                });
+            }
+
+            // Los cuatro campos comienzan en 1.
+            calcular("dolar");
+        });
+    </script>
+
+</body>
+
+</html>
 
 {% endblock %}

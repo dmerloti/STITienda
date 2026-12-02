@@ -4,7 +4,7 @@ db_config = {
     'host': 'localhost',
     'user': 'root',
     'password': '',
-    'database': 'STIStore'
+    'database': 'stistore'
 }
 
 def get_db_connection():

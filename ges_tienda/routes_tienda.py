@@ -28,7 +28,7 @@ def tienda():
     LEFT JOIN articulos_rubros r
         ON a.idrubro = r.id
     CROSS JOIN tablagral t
-    where a.existencia>0
+    where a.existencia>0 or oferta=1
     ORDER BY a.concepto;""")
     articulos = cursor.fetchall()
     

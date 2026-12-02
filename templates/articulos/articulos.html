@@ -12,7 +12,6 @@
     </div>
 
     <div class="row mb-3 align-items-center">
-
         <div class="col-md-4">
             <input type="text" id="buscarArticulo" class="form-control"
                 placeholder="Buscar por código, barras, concepto o descripción..." autocomplete="off">
@@ -25,7 +24,6 @@
                 <option value="{{ r.id }}">{{ r.concepto }}</option>
                 {% endfor %}
             </select>
-
         </div>
 
         <div class="col-md-2">
@@ -37,15 +35,11 @@
         <div class="col-md-3">
             <span class="text-muted" id="cantidadArticulos"></span>
         </div>
-
     </div>
-
 
     <table class="table table-light table-striped align-middle">
         <thead>
             <tr>
-                <!--<th>#</th>-->
-                <!--<th>Imagen</th>-->
                 <th>Código</th>
                 <th>Concepto</th>
                 <th>Stock</th>
@@ -53,194 +47,170 @@
                 <th>Precio Costo</th>
                 <th>Ganancia</th>
                 <th>Precio Venta</th>
-                <!--<th>Rubro</th>-->
                 <th>¿Oferta?</th>
                 <th>¿Activo?</th>
+                <th>Acciones</th>
             </tr>
         </thead>
 
         <tbody>
             {% for articulo in articulos %}
-            <tr class="fila-articulo" data-codigo="{{ articulo.codigo or '' }}"
-                data-barras="{{ articulo.codigoBarras or '' }}" data-concepto="{{ articulo.concepto or '' }}"
-                data-descripcion="{{ articulo.descripcion or '' }}" data-rubro="{{ articulo.idrubro or '' }}">
-                <!--<td>{{ articulo.id }}</td>-->
-                <!--<td>
-                    <img class="img-thumbnail" width="100" {% if articulo.foto %} <img
-                        src="{{ url_for('uploads', nombreFoto=articulo.foto) }}" alt="{{ articulo.concepto }}"
-                        class="img-thumbnail" style="width: 60px; height: 60px; object-fit: contain;">
-                    {% else %}
-                    <span class="text-muted">Sin imagen</span>
-                    {% endif %}
-                    alt="Imagen del artículo">
-                </td>-->
-                <td>{{ articulo.codigo }}</td>
-                <td>{{ articulo.concepto }}</td>
+            <tr class="fila-articulo"
+                data-codigo="{{ articulo.codigo or '' }}"
+                data-barras="{{ articulo.codigoBarras or '' }}"
+                data-concepto="{{ articulo.concepto or '' }}"
+                data-descripcion="{{ articulo.descripcion or '' }}"
+                data-rubro="{{ articulo.idrubro or '' }}">
 
+                <td>{{ articulo.codigo }}</td>
+                <td>
+                    <div class="fw-semibold">{{ articulo.concepto }}</div>
+                    {% if articulo.descripcion %}
+                    <div class="text-muted small">{{ articulo.descripcion }}</div>
+                    {% endif %}
+                </td>
                 <td>{{ articulo.existencia }}</td>
-                <td>{{ articulo.ptoReposicion }}</td>
-                <td>${{ "{:,.0f}".format(articulo.precioCosto) }}</td>
-                <td>{{ "{:,.0f}".format(articulo.porcentajeGanancia) }}%</td>
-                <td>${{ "{:,.0f}".format(articulo.precontado) }}</td>
-                <!--<td>{{ articulo.rubro }}</td>-->
+                <td>{{ articulo.puntoReposicion or 0 }}</td>
+                <td>${{ "{:,.0f}".format(articulo.precioCosto or 0) }}</td>
+                <td>{{ "{:,.0f}".format(articulo.porcentajeGanancia or 0) }}%</td>
+                <td>${{ "{:,.0f}".format(articulo.precontado or 0) }}</td>
                 <td>{{ articulo.oferta }}</td>
                 <td>{{ articulo.activo }}</td>
-
                 <td>
-                    <a class="btn btn-warning btn-sm" href="{{ url_for('entidades.edit', id=articulo.id) }}">
+                    <a class="btn btn-warning btn-sm"
+                        href="{{ url_for('entidades.edit', id=articulo.id) }}">
                         Editar
                     </a>
-
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-    <div class="d-flex justify-content-between align-items-center mt-3">
 
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
         <div class="text-muted" id="infoPaginacion"></div>
-
-        <nav>
-            <ul class="pagination mb-0" id="paginador"></ul>
+        <nav aria-label="Paginación de artículos">
+            <ul class="pagination pagination-sm flex-wrap mb-0" id="paginador"></ul>
         </nav>
-
     </div>
 
 </div>
+
 <script>
-
-
-
     const articulosPorPagina = 15;
     let paginaActual = 1;
+    let articulosFiltradosActuales = [];
 
     function filtrarArticulos() {
+        const texto = document.getElementById('buscarArticulo').value.toLowerCase().trim();
+        const rubroSeleccionado = document.getElementById('filtrarRubro').value;
+        const filas = Array.from(document.querySelectorAll('.fila-articulo'));
 
-        let texto = document.getElementById('buscarArticulo')
-            .value.toLowerCase().trim();
+        articulosFiltradosActuales = filas.filter(function (fila) {
+            const codigo = (fila.dataset.codigo || '').toLowerCase();
+            const barras = (fila.dataset.barras || '').toLowerCase();
+            const concepto = (fila.dataset.concepto || '').toLowerCase();
+            const descripcion = (fila.dataset.descripcion || '').toLowerCase();
+            const rubro = fila.dataset.rubro || '';
 
-        let rubroSeleccionado =
-            document.getElementById('filtrarRubro').value;
-
-        let filas = Array.from(
-            document.querySelectorAll('.fila-articulo')
-        );
-
-        let articulosFiltrados = filas.filter(function (fila) {
-
-            let codigo = (fila.dataset.codigo || '').toLowerCase();
-            let barras = (fila.dataset.barras || '').toLowerCase();
-            let concepto = (fila.dataset.concepto || '').toLowerCase();
-            let descripcion = (fila.dataset.descripcion || '').toLowerCase();
-
-            let rubro = fila.dataset.rubro || '';
-
-            let coincideTexto =
+            const coincideTexto =
                 codigo.includes(texto) ||
                 barras.includes(texto) ||
                 concepto.includes(texto) ||
                 descripcion.includes(texto);
 
-            let coincideRubro =
-                rubroSeleccionado === '' ||
-                rubro === rubroSeleccionado;
+            const coincideRubro =
+                rubroSeleccionado === '' || rubro === rubroSeleccionado;
 
             return coincideTexto && coincideRubro;
-
         });
 
         paginaActual = 1;
-
-        mostrarPagina(articulosFiltrados);
+        mostrarPagina();
     }
 
-  
+    function mostrarPagina() {
+        const total = articulosFiltradosActuales.length;
+        const totalPaginas = Math.ceil(total / articulosPorPagina);
 
-    function mostrarPagina(articulosFiltrados) {
-
-        let total = articulosFiltrados.length;
-        let totalPaginas = Math.ceil(total / articulosPorPagina);
-
-        if (paginaActual > totalPaginas) {
-            paginaActual = Math.max(1, totalPaginas);
+        if (total === 0) {
+            paginaActual = 1;
+        } else if (paginaActual > totalPaginas) {
+            paginaActual = totalPaginas;
         }
 
-        let inicio = (paginaActual - 1) * articulosPorPagina;
-        let fin = inicio + articulosPorPagina;
+        const inicio = (paginaActual - 1) * articulosPorPagina;
+        const fin = inicio + articulosPorPagina;
 
-        let filas = document.querySelectorAll('.fila-articulo');
-
-        // Ocultar todos los artículos
-        filas.forEach(function (fila) {
+        document.querySelectorAll('.fila-articulo').forEach(function (fila) {
             fila.style.display = 'none';
         });
 
-        // Mostrar solamente los artículos de la página actual
-        articulosFiltrados.slice(inicio, fin).forEach(function (fila) {
+        articulosFiltradosActuales.slice(inicio, fin).forEach(function (fila) {
             fila.style.display = '';
         });
 
-        // Cantidad encontrada
         document.getElementById('cantidadArticulos').textContent =
             'Artículos encontrados: ' + total;
 
-        // Información de paginación
         document.getElementById('infoPaginacion').textContent =
             total === 0
                 ? 'No hay artículos'
-                : 'Mostrando ' + (inicio + 1) + ' al ' +
-                Math.min(fin, total) + ' de ' + total;
+                : 'Mostrando ' + (inicio + 1) + ' al ' + Math.min(fin, total) + ' de ' + total;
 
-        // Botones del paginador
-        let paginador = document.getElementById('paginador');
+        dibujarPaginador(totalPaginas);
+    }
+
+    function dibujarPaginador(totalPaginas) {
+        const paginador = document.getElementById('paginador');
         paginador.innerHTML = '';
 
         if (totalPaginas <= 1) {
             return;
         }
 
-        // Botón anterior
         agregarBoton('Anterior', paginaActual - 1, paginaActual === 1);
 
-        // Números de páginas
-        for (let i = 1; i <= totalPaginas; i++) {
+        // Mostrar TODOS los números de página, sin puntos suspensivos.
+        for (let numeroPagina = 1; numeroPagina <= totalPaginas; numeroPagina++) {
+            const li = document.createElement('li');
+            li.className = 'page-item' + (numeroPagina === paginaActual ? ' active' : '');
 
-            let li = document.createElement('li');
-            li.className = 'page-item' + (i === paginaActual ? ' active' : '');
-
-            let boton = document.createElement('button');
-            boton.className = 'page-link';
-            boton.textContent = i;
+            const boton = document.createElement('button');
             boton.type = 'button';
+            boton.className = 'page-link';
+            boton.textContent = numeroPagina;
+            boton.setAttribute('aria-label', 'Ir a la página ' + numeroPagina);
+
+            if (numeroPagina === paginaActual) {
+                boton.setAttribute('aria-current', 'page');
+            }
 
             boton.addEventListener('click', function () {
-                paginaActual = i;
-                mostrarPagina(articulosFiltrados);
+                paginaActual = numeroPagina;
+                mostrarPagina();
             });
 
             li.appendChild(boton);
             paginador.appendChild(li);
         }
 
-        // Botón siguiente
-        agregarBoton('Siguiente', paginaActual + 1,
-            paginaActual === totalPaginas);
+        agregarBoton('Siguiente', paginaActual + 1, paginaActual === totalPaginas);
 
-        function agregarBoton(texto, pagina, deshabilitado) {
+        function agregarBoton(texto, numeroPagina, deshabilitado) {
+            const li = document.createElement('li');
+            li.className = 'page-item' + (deshabilitado ? ' disabled' : '');
 
-            let li = document.createElement('li');
-            li.className = 'page-item' +
-                (deshabilitado ? ' disabled' : '');
-
-            let boton = document.createElement('button');
+            const boton = document.createElement('button');
+            boton.type = 'button';
             boton.className = 'page-link';
             boton.textContent = texto;
-            boton.type = 'button';
             boton.disabled = deshabilitado;
 
             boton.addEventListener('click', function () {
-                paginaActual = pagina;
-                mostrarPagina(articulosFiltrados);
+                if (deshabilitado) return;
+                paginaActual = numeroPagina;
+                mostrarPagina();
             });
 
             li.appendChild(boton);
@@ -249,21 +219,16 @@
     }
 
     function limpiarFiltros() {
-
         document.getElementById('buscarArticulo').value = '';
         document.getElementById('filtrarRubro').value = '';
-
         filtrarArticulos();
     }
 
-    document.getElementById('buscarArticulo')
-        .addEventListener('input', filtrarArticulos);
+    document.getElementById('buscarArticulo').addEventListener('input', filtrarArticulos);
+    document.getElementById('filtrarRubro').addEventListener('change', filtrarArticulos);
 
-    document.getElementById('filtrarRubro')
-        .addEventListener('change', filtrarArticulos);
-
+    // La paginación es local: cambia las filas visibles sin recargar la página.
     filtrarArticulos();
-
-
 </script>
+
 {% endblock %}

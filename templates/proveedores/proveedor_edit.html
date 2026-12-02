@@ -1,203 +1,218 @@
-{% extends 'base.html' %} {% block content %}
 
-<form method="post" action="{{ url_for('entidades.proveedor_update') }}">
-  <div class="card">
-    <div class="card-header">EDITAR Proveedor</div>
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        EDITAR PROVEEDOR
+    </div>
 
     <div class="card-body">
-      <h5 class="card-title">Datos del Proveedor</h5>
 
-      <input type="hidden" value="{{proveedor.id}}" name="txtID" />
+        <h5 class="card-title">Datos del Proveedor</h5>
 
-      <div class="form-group">
-        <label for="txtConcepto">Concepto:</label>
-        <input
-          id="txtConcepto"
-          value="{{proveedor.concepto}}"
-          class="form-control campo-edicion"
-          type="text"
-          name="txtConcepto"
-        />
-      </div>
+        <form method="post" action="{{ url_for('entidades.proveedor_update') }}">
 
-      <div class="form-group">
-        <label for="txtCelular">Celular:</label>
-        <input
-          id="txtCelular"
-          value="{{proveedor.celular}}"
-          class="form-control campo-edicion"
-          type="text"
-          name="txtCelular"
-        />
-      </div>
+            <input type="hidden" name="txtID" value="{{ proveedor.id }}">
 
-      <div class="form-group">
-        <label for="txtMail">Mail:</label>
+            <!-- FILA 1 -->
+            <div class="row align-items-center mb-2">
+                <div class="col-md-1">
+                    <label for="txtConcepto">Concepto</label>
+                </div>
+                <div class="col-md-4">
+                    <input id="txtConcepto" name="txtConcepto"
+                           class="form-control campo-edicion"
+                           type="text"
+                           value="{{ proveedor.concepto or '' }}">
+                </div>
 
-        <input
-          id="txtMail"
-          class="form-control campo-edicion"
-          type="email"
-          name="txtMail"
-          value="{{ proveedor.mail if proveedor else '' }}"
-          placeholder="ejemplo@email.com"
-        />
+                <div class="col-md-1">
+                    <label for="txtMail">Mail</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="txtMail" name="txtMail"
+                           class="form-control campo-edicion"
+                           type="email"
+                           value="{{ proveedor.mail or '' }}">
+                </div>
 
-        <small id="errorMail" class="text-danger"></small>
-      </div>
+                <div class="col-md-1">
+                    <label for="txtActivo">Activo</label>
+                </div>
+                <div class="col-md-1">
+                    <input id="txtActivo" name="txtActivo"
+                           type="checkbox" value="1"
+                           {% if proveedor.activo == 1 %}checked{% endif %}>
+                </div>
+            </div>
 
-      <div class="form-group">
-        <label>Localidad</label>
+            <!-- FILA 2 -->
+            <div class="row align-items-center mb-2">
+                <div class="col-md-1">
+                    <label for="txtDireccion">Dirección</label>
+                </div>
+                <div class="col-md-4">
+                    <input id="txtDireccion" name="txtDireccion"
+                           class="form-control campo-edicion"
+                           type="text"
+                           value="{{ proveedor.direccion or '' }}">
+                </div>
 
-        <select class="form-control campo-edicion" name="txtLocalidad">
-          {% for l in localidades %}
+                <div class="col-md-1">
+                    <label for="txtLocalidad">Localidad</label>
+                </div>
+                <div class="col-md-4">
+                    <select id="txtLocalidad" name="txtLocalidad"
+                            class="form-control campo-edicion">
+                        {% for l in localidades %}
+                            <option value="{{ l.id }}"
+                                {% if l.id == proveedor.idlocali %}selected{% endif %}>
+                                {{ l.concepto }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-          <option
-            value="{{l.id}}"
-            {%
-            if
-            l.id=="proveedor.idlocali"
-            %}selected{%
-            endif
-            %}
-          >
-            {{l.concepto}}
-          </option>
+            <!-- FILA 3 -->
+            <div class="row align-items-center mb-2">
+                <div class="col-md-1">
+                    <label for="txtTelefono">Teléfono</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="txtTelefono" name="txtTelefono"
+                           class="form-control campo-edicion"
+                           type="text"
+                           value="{{ proveedor.telefono or '' }}">
+                </div>
 
-          {% endfor %}
-        </select>
-      </div>
+                <div class="col-md-1">
+                    <label for="txtCelular">Celular</label>
+                </div>
+                <div class="col-md-2">
+                    <input id="txtCelular" name="txtCelular"
+                           class="form-control campo-edicion"
+                           type="text"
+                           value="{{ proveedor.celular or '' }}">
+                </div>
 
-      <div class="form-group">
-            <label for="txtDireccion">Dirección:</label>
-            <input id="txtDireccion" class="form-control campo-edicion" type="text" name="txtDireccion" required>
-        </div>
+                <div class="col-md-1">
+                    <label for="txtContacto">Contacto</label>
+                </div>
+                <div class="col-md-3">
+                    <input id="txtContacto" name="txtContacto"
+                           class="form-control campo-edicion"
+                           type="text"
+                           value="{{ proveedor.contacto or '' }}">
+                </div>
+            </div>
 
-      <div class="form-group">
-        <label>Tipo Contribuyente Fiscal:</label>
+            <!-- FILA 4 -->
+            <div class="row align-items-center mb-2">
+                <div class="col-md-2">
+                    <label for="txtTipoContribuyente">
+                        Tipo Contribuyente Fiscal
+                    </label>
+                </div>
+                <div class="col-md-5">
+                    <select id="txtTipoContribuyente"
+                            name="txtTipoContribuyente"
+                            class="form-control campo-edicion">
+                        {% for t in tipos %}
+                            <option value="{{ t.id }}"
+                                {% if t.id == proveedor.idtipocontribuyente %}selected{% endif %}>
+                                {{ t.concepto }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-        <select class="form-control campo-edicion" name="txtTipoContribuyente">
-          {% for t in tipos %}
+                <div class="col-md-1">
+                    <label for="txtCuit">Cuit</label>
+                </div>
+                <div class="col-md-2">
+                    <input id="txtCuit" name="txtCuit"
+                           class="form-control campo-edicion"
+                           type="text"
+                           value="{{ proveedor.cuit or '' }}">
+                </div>
+            </div>
 
-          <option
-            value="{{t.id}}"
-            {%
-            if
-            t.id=="proveedor.idtipocontribuyente"
-            %}selected{%
-            endif
-            %}
-          >
-            {{t.concepto}}
-          </option>
+            <small id="errorCuit" class="text-danger"></small>
+            <small id="errorMail" class="text-danger"></small>
 
-          {% endfor %}
-        </select>
-      </div>
+            <div class="mt-4">
+                <input type="submit" class="btn btn-success" value="Guardar">
 
-      <div class="form-group">
-        <label for="txtCuit">CUIT:</label>
+                <a href="{{ url_for('entidades.proveedores') }}"
+                   class="btn btn-primary">
+                    Regresar
+                </a>
+            </div>
 
-        <input
-          id="txtCuit"
-          class="form-control campo-edicion"
-          type="text"
-          name="txtCuit"
-          value="{{ proveedor.cuit if proveedor else '' }}"
-        />
-
-        <small id="errorCuit" class="text-danger"></small>
-      </div>
-
-      <div class="form-group mt-3">
-        <div class="form-check">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            name="txtActivo"
-            value="1"
-            {% if proveedor.activo == 1 %}checked{% endif %}
-          />
-
-          <label class="form-check-label"> Activo </label>
-        </div>
-      </div>
-
-      <br />
-
-      <div class="form-group">
-        <input type="submit" class="btn btn-success" value="Guardar" />
-        <a href="{{url_for('entidades.proveedores')}}" class="btn btn-primary"
-          >Regresar</a
-        >
-      </div>
+        </form>
     </div>
-  </div>
-</form>
+</div>
 
+<!-- VALIDACIONES -->
 <script>
-  function validarCUIT(cuit) {
+function validarCUIT(cuit) {
     cuit = cuit.replace(/-/g, "");
 
-    if (cuit.length != 11) return false;
+    if (!/^\d{11}$/.test(cuit)) return false;
 
     let mult = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
     let total = 0;
 
     for (let i = 0; i < 10; i++) {
-      total += parseInt(cuit[i]) * mult[i];
+        total += parseInt(cuit[i]) * mult[i];
     }
 
     let resto = total % 11;
     let digito = resto == 0 ? 0 : resto == 1 ? 9 : 11 - resto;
 
-    return digito == cuit[10];
-  }
+    return digito == parseInt(cuit[10]);
+}
 
-  document.getElementById("txtCuit").addEventListener("blur", function () {
-    let cuit = this.value;
+document.getElementById("txtCuit").addEventListener("blur", function () {
     let error = document.getElementById("errorCuit");
 
-    if (cuit === "") {
-      error.innerText = "";
-      return;
+    if (this.value.trim() === "") {
+        error.innerText = "";
+        return;
     }
 
-    if (!validarCUIT(cuit)) {
-      error.innerText = "CUIT inválido";
-      this.classList.add("is-invalid");
+    if (!validarCUIT(this.value)) {
+        error.innerText = "CUIT inválido";
+        this.classList.add("is-invalid");
     } else {
-      error.innerText = "";
-      this.classList.remove("is-invalid");
+        error.innerText = "";
+        this.classList.remove("is-invalid");
     }
-  });
-</script>
+});
 
-<script>
-  function validarMail(mail) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function validarMail(mail) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+}
 
-    return regex.test(mail);
-  }
-
-  document.getElementById("txtMail").addEventListener("blur", function () {
-    let mail = this.value;
+document.getElementById("txtMail").addEventListener("blur", function () {
     let error = document.getElementById("errorMail");
 
-    if (mail === "") {
-      error.innerText = "";
-      this.classList.remove("is-invalid");
-      return;
+    if (this.value.trim() === "") {
+        error.innerText = "";
+        this.classList.remove("is-invalid");
+        return;
     }
 
-    if (!validarMail(mail)) {
-      error.innerText = "Mail inválido";
-      this.classList.add("is-invalid");
+    if (!validarMail(this.value)) {
+        error.innerText = "Mail inválido";
+        this.classList.add("is-invalid");
     } else {
-      error.innerText = "";
-      this.classList.remove("is-invalid");
+        error.innerText = "";
+        this.classList.remove("is-invalid");
     }
-  });
+});
 </script>
 
 {% endblock %}

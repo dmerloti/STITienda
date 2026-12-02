@@ -948,6 +948,98 @@ def actualizar_tipos_contribuyente():
 
     return redirect(url_for('soporte.tipos_contribuyente'))
 
+
+####TARJETAS#####
+# Tarjetas de Crédito o Débito
+@soporte_bp.route('/tarjetas')
+@login_required
+def tarjetas():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM tarjetas order by concepto;")
+    tarjetas=cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    return render_template('tarjetas/tarjetas.html',tarjetas=tarjetas)
+
+
+# Create Tarjeta
+@soporte_bp.route('/create_tarjeta')
+@login_required
+def create_tarjeta():
+    return render_template('tarjetas/tarjeta_create.html')
+
+@soporte_bp.route('/guardar_tarjeta', methods=['POST'])
+@login_required
+def guardar_tarjeta():
+    _concepto = request.form['txtConcepto']
+
+    if _concepto == '':
+        flash('Recuerda llenar todos los campos')
+        return redirect(url_for('create_tarjeta'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    sql = """
+        INSERT INTO tarjetas(concepto, activo)
+        VALUES (%s, 1)
+    """
+    cursor.execute(sql, (_concepto,))
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return redirect(url_for('soporte.tarjetas'))
+
+
+# Editar Tarjeta
+@soporte_bp.route('/edit_tarjeta/<id>')
+@login_required
+def edit_tarjeta(id):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute('select * FROM tarjetas WHERE id = %s', (id,))
+    tarjeta=cursor.fetchall()
+    #conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return render_template('tarjetas/tarjeta_edit.html', tarjeta=tarjeta)
+
+# Actualizar Tarjeta
+@soporte_bp.route('/actualizar_tarjeta', methods=["POST"])
+@login_required
+def actualizar_tarjeta():
+    id = request.form['txtID']
+    _concepto = request.form['txtConcepto']
+
+    # Si el checkbox está marcado → vale 1
+    # Si no viene en el form → vale 0
+    _activo = 1 if 'txtActivo' in request.form else 0
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    sql = """
+        UPDATE tarjetas
+        SET concepto=%s,
+            activo=%s
+        WHERE id=%s
+    """
+    datos = (_concepto, _activo, id)
+    cursor.execute(sql, datos)
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return redirect(url_for('soporte.tarjetas'))
+
+
+
+
 # =========================
 # TABLA GENERAL
 # =========================

@@ -76,23 +76,23 @@ def create_articulo():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("SELECT id, concepto FROM articulos_rubros WHERE activo=1")
+    cursor.execute("SELECT id, concepto FROM articulos_rubros WHERE activo=1 and id>1 order by concepto" )
     rubros = cursor.fetchall()
 
-    cursor.execute("SELECT id, concepto FROM proveedores WHERE activo=1")
+    cursor.execute("SELECT id, concepto FROM proveedores WHERE activo=1 and id>1 order by concepto")
     proveedores = cursor.fetchall()
 
-    cursor.execute("SELECT id, concepto FROM articulos_marcas WHERE activo=1")
+    cursor.execute("SELECT id, concepto FROM articulos_marcas WHERE activo=1 and id>1 order by concepto")
     marcas = cursor.fetchall()
 
-    cursor.execute("SELECT id, concepto FROM articulos_unidades WHERE activo=1")
+    cursor.execute("SELECT id, concepto FROM articulos_unidades WHERE activo=1 and id>1 order by concepto")
     unidades = cursor.fetchall()
 
-    cursor.execute("SELECT id, concepto FROM articulos_tipos_iva WHERE activo=1")
+    cursor.execute("SELECT id, concepto FROM articulos_tipos_iva WHERE activo=1 and id>1 order by concepto")
     tiposiva = cursor.fetchall()
 
     return render_template(
-        'articulos/create_articulo_preview.html',
+        'articulos/create_articulo.html',
         rubros=rubros,
         proveedores=proveedores,
         marcas=marcas,
@@ -121,12 +121,14 @@ def guardar_articulo():
     puntoReposicion = request.form.get('txtPuntoReposicion') or None
     existencia = request.form.get('txtExistencia') or 0
     dolar = request.form.get('txtDolar') or None
-    precio = request.form.get('txtPrecio') or None
-    precioCosto = request.form.get('txtPrecioCosto') or None
+    # Mapeo de precios de la pantalla a la tabla articulos
+    precio = request.form.get('txtDolar') or None
+    precioCosto = request.form.get('txtPrecioConIVA') or None
 
     # Ganancias y precios de venta
     porcentajeGanancia = request.form.get('txtPorcentajeGanancia') or None
-    precontado = request.form.get('txtPrecioMinorista') or None
+    # Guardar el precio final editable, no el precio calculado.
+    precontado = request.form.get('txtPrecioVentaPesosFinal') or None
     porcentajeGananciaMayorista = request.form.get('txtPorcentajeGananciaMayorista') or None
     precioVentaMayorista = request.form.get('txtPrecioMayorista') or None
 
@@ -231,7 +233,7 @@ def guardar_articulo():
     except Exception as e:
         conn.rollback()
         flash(f'Error al guardar el artículo: {str(e)}')
-        raise
+        return redirect(url_for('entidades.create_articulo'))
 
     finally:
         cursor.close()
@@ -338,12 +340,12 @@ def update():
     puntoReposicion = request.form.get('txtPuntoReposicion') or None
     existencia = request.form.get('txtExistencia') or None
     dolar = request.form.get('txtDolar') or None
-    precio = request.form.get('txtPrecio') or None
-    precioCosto = request.form.get('txtPrecioCosto') or None
+    precio = request.form.get('txtDolar') or None
+    precioCosto = request.form.get('txtPrecioConIVA') or None
 
     # Ganancias y precios de venta
     porcentajeGanancia = request.form.get('txtPorcentajeGanancia') or None
-    precontado = request.form.get('txtPrecioMinorista') or None
+    precontado = request.form.get('txtPrecioVentaPesosFinal') or None
     porcentajeGananciaMayorista = request.form.get('txtPorcentajeGananciaMayorista') or None
     precioVentaMayorista = request.form.get('txtPrecioMayorista') or None
 
@@ -352,9 +354,9 @@ def update():
     fechaUltimaCarga = request.form.get('txtFechaUltimaCarga') or None
 
     # Casillas
-    activo = 1 if request.form.get('txtActivo') else 0
-    oferta = 1 if request.form.get('txtOferta') else 0
-
+    # Casillas
+    activo = 1 if request.form.get('txtActivo') == '1' else 0
+    oferta = 1 if request.form.get('txtOferta') == '1' else 0
     # Foto
     foto = request.files.get('txtFoto')
     nuevoNombreFoto = None
